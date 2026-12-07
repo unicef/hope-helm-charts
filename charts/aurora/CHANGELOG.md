@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3 (2026-12-07)
+* Ingress: the template now uses the `ingress.hosts` list (one rule per entry; `paths` optional, default `/` with `Prefix`) instead of the single `ingress.host`
+* BREAKING: `ingress.host` is removed and fails the render if set; move it to `ingress.hosts: [{host: <name>}]`
+
 ## 0.3.2 (2026-11-20)
 * KEDA: add `celery.keda.type` (`redis` default, or `rabbitmq`). For `rabbitmq` the chart creates a `TriggerAuthentication` that reads the AMQP URL from the keyvault secret (`celery.keda.rabbitmq.secretKey`, default `BROKER_URL`, the dramatiq broker setting) and scales on `celery.keda.rabbitmq.queueName` (default `default`: dramatiq's RabbitMQ broker has no `dramatiq:` prefix); `listLength` is the ready messages per replica
 

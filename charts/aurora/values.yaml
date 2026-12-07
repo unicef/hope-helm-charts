@@ -36,9 +36,6 @@ ingress:
   annotations: {}
   hosts:
     - host: chart-example.local
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
   tls: []
 
 resources: {}
