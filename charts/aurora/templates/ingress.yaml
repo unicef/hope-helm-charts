@@ -1,4 +1,10 @@
 {{- if .Values.ingress.enabled -}}
+{{- if .Values.ingress.host }}
+{{- fail "ingress.host was replaced by ingress.hosts in chart 0.3.3: use ingress.hosts: [{host: <name>}]" }}
+{{- end }}
+{{- if not .Values.ingress.hosts }}
+{{- fail "ingress.hosts must list at least one host when ingress.enabled" }}
+{{- end }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -12,14 +18,18 @@ metadata:
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   rules:
-    - host: {{ .Values.ingress.host }}
+    {{- range .Values.ingress.hosts }}
+    - host: {{ required "ingress.hosts[].host is required" .host }}
       http:
         paths:
-        - path: /
-          pathType: Prefix
+        {{- range (.paths | default (list (dict "path" "/" "pathType" "Prefix"))) }}
+        - path: {{ .path }}
+          pathType: {{ .pathType | default "Prefix" }}
           backend:
             service:
-              name: {{ include "aurora.fullname" . }}
+              name: {{ include "aurora.fullname" $ }}
               port:
-                number: {{ .Values.service.port }}
+                number: {{ $.Values.service.port }}
+        {{- end }}
+    {{- end }}
 {{- end }}
